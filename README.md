@@ -486,6 +486,7 @@ your home directory.
 | [`xiaohongshu-mcp`](skills/xiaohongshu-mcp/) | Automate Xiaohongshu (RedNote) content operations using a Python client for the xiaohongshu-mcp server. Use for: (1) Publishing image, text, and video content, (2) Searching for notes and trends, (3) Analyzing post details and comments, (4) Managing user profiles and content feeds. Triggers: xiao... |
 | [`xurl`](skills/xurl/) | A Twitter research and content intelligence skill focused on attracting WordPress and Shopify client |
 | [`jike-publisher`](skills/jike-publisher/) | Publish posts to Jike (即刻) via browser automation |
+| [`socialclaw`](skills/socialclaw/) | Schedule and publish social media posts to X, LinkedIn, Instagram, Facebook, TikTok, YouTube, Reddit, WordPress, and Pinterest via SocialClaw workspace API |
 
 ### 📦 Other (43)
 
