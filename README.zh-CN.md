@@ -330,7 +330,11 @@ cp -r agent-master-skills/skills/<skill-name> ~/.openclaw/workspace/skills/
 | [`adwords`](skills/adwords/) | 营销文案助手 — 100+标题公式、AIDA框架、痛点挖掘 |
 | [`new-visitor-cold-start`](skills/new-visitor-cold-start/) | New visitor behavior-based personalization and conversion |
 
-### 🎨 Media & Creative (10)
+### 🎨 Media
+
+* [AgentLux](https://github.com/sjhddh/AgentLux) - A zero-retention, VLM-powered master composition and Leica color-grading skill for OpenClaw Agents.
+
+* [AgentLux](https://github.com/sjhddh/AgentLux) - A zero-retention, VLM-powered master composition and Leica color-grading skill for OpenClaw Agents. & Creative (10)
 
 | 技能 | 描述 |
 |---|---|
