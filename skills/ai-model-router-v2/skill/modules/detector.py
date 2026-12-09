@@ -21,8 +21,8 @@ class ModelInfo:
     name: str
     provider: str
     type: str
-    cost_score: float = 0
-    power_score: float = 50
+    cost_score: Optional[float] = 0
+    power_score: Optional[float] = 50
     capabilities: List[str] = None
     # Optional cloud metadata (populated for providers that publish it)
     context_window: Optional[int] = None
@@ -155,6 +155,21 @@ class ModelDetector:
                 pricing_tiers_usd_per_million_tokens={
                     "<=512k": {"input": 0.3, "output": 1.2, "cache_read": 0.06},
                     ">512k": {"input": 0.6, "output": 2.4, "cache_read": 0.12},
+                },
+                openai_base_url=MINIMAX_ENDPOINTS["global_en"]["openai_base_url"],
+                anthropic_base_url=MINIMAX_ENDPOINTS["global_en"]["anthropic_base_url"],
+            ),
+            ModelInfo(
+                "minimax:MiniMax-M4", "MiniMax M4", "MiniMax", "cloud",
+                cost_score=None, power_score=None,
+                capabilities=["chat", "vision"],
+                context_window=1_000_000,
+                max_output_tokens=262_144,
+                input_modalities=["text", "image", "video"],
+                thinking=["adaptive"],
+                reasoning_efforts=["low", "medium", "high", "xhigh", "max"],
+                pricing_usd_per_million_tokens={
+                    "input": 0.80, "output": 3.10, "cache_read": 0.05, "cache_write": None,
                 },
                 openai_base_url=MINIMAX_ENDPOINTS["global_en"]["openai_base_url"],
                 anthropic_base_url=MINIMAX_ENDPOINTS["global_en"]["anthropic_base_url"],

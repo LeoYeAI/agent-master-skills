@@ -35,8 +35,8 @@ class Model:
     name: str
     provider: str
     type: str  # "local" or "cloud"
-    cost_score: float = 1.0  # lower = cheaper
-    power_score: float = 50.0  # higher = more capable
+    cost_score: Optional[float] = 1.0  # lower = cheaper
+    power_score: Optional[float] = 50.0  # higher = more capable
     capabilities: list = None
     requires_api_key: bool = False
     api_key_env: str = None

@@ -27,7 +27,7 @@ class TestMiniMaxRegistry(unittest.TestCase):
     def test_current_models_registered_flash_first(self):
         self.assertEqual(
             [m.id for m in self.minimax],
-            ["minimax:MiniMax-M3.1-Flash", "minimax:MiniMax-M3"],
+            ["minimax:MiniMax-M3.1-Flash", "minimax:MiniMax-M3", "minimax:MiniMax-M4"],
         )
         for model in self.minimax:
             self.assertEqual(model.type, "cloud")
@@ -47,6 +47,17 @@ class TestMiniMaxRegistry(unittest.TestCase):
             {"input": 0.15, "output": 0.6, "cache_read": 0.015, "cache_write": None},
         )
         self.assertIsNone(model.pricing_tiers_usd_per_million_tokens)
+
+    def test_m4_parameters(self):
+        model = self.by_id["minimax:MiniMax-M4"]
+        self.assertEqual(model.max_output_tokens, 262_144)
+        self.assertEqual(model.thinking, ["adaptive"])
+        self.assertEqual(model.reasoning_efforts, ["low", "medium", "high", "xhigh", "max"])
+        self.assertEqual(model.pricing_usd_per_million_tokens, {
+            "input": 0.80, "output": 3.10, "cache_read": 0.05, "cache_write": None,
+        })
+        self.assertIsNone(model.cost_score)
+        self.assertIsNone(model.power_score)
 
     def test_m3_parameters(self):
         model = self.by_id["minimax:MiniMax-M3"]
@@ -102,9 +113,9 @@ class TestRoutingOutput(unittest.TestCase):
     def test_fresh_cli_catalog_has_only_current_minimax_choices(self):
         choices = [line.split()[0] for line in self.run_cli("--list").splitlines()]
         self.assertEqual([x for x in choices if x.startswith("minimax:")], [
-            "minimax:MiniMax-M3.1-Flash", "minimax:MiniMax-M3",
+            "minimax:MiniMax-M3.1-Flash", "minimax:MiniMax-M3", "minimax:MiniMax-M4",
         ])
-        self.assertEqual(len(choices), 7)
+        self.assertEqual(len(choices), 8)
 
     def test_standalone_cli_loads_catalog_without_pythonpath(self):
         router_path = Path(__file__).resolve().parents[1] / "skill" / "core" / "router.py"
@@ -116,7 +127,7 @@ class TestRoutingOutput(unittest.TestCase):
         )
         choices = [line.split()[0] for line in result.stdout.splitlines()]
         self.assertEqual([x for x in choices if x.startswith("minimax:")], [
-            "minimax:MiniMax-M3.1-Flash", "minimax:MiniMax-M3",
+            "minimax:MiniMax-M3.1-Flash", "minimax:MiniMax-M3", "minimax:MiniMax-M4",
         ])
 
     def test_standalone_cli_preserves_saved_legacy_selection(self):
@@ -150,7 +161,7 @@ class TestRoutingOutput(unittest.TestCase):
                 self.assertEqual(self.config.read_bytes(), original)
 
     def test_saved_legacy_and_custom_ids_are_not_reset(self):
-        for model_id in ("minimax:MiniMax-M2.7", "minimax:MiniMax-M2.5", "minimax:custom-model"):
+        for model_id in ("minimax:MiniMax-M4", "minimax:MiniMax-M2.7", "minimax:MiniMax-M2.5", "minimax:custom-model"):
             with self.subTest(model_id=model_id):
                 original = self.save_models(model_id, "minimax:MiniMax-M3.1-Flash")
                 result = json.loads(self.run_cli("--json", "--force", "primary", "Hello"))

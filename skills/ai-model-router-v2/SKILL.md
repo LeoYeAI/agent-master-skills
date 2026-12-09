@@ -65,6 +65,7 @@ it does not send inference requests or configure API credentials.
 |-------|---------|-------|----------|-----------------------------|
 | MiniMax M3.1 Flash | 1,000,000 | text, image, video | adaptive only | 0.15 / 0.60 |
 | MiniMax M3 | 1,000,000 | text, image, video | adaptive, disabled | 0.30 / 1.20 (up to 512k input); 0.60 / 2.40 (above 512k) |
+| MiniMax M4 | 1,000,000 | text, image, video | adaptive only | 0.80 / 3.10 |
 
 Flash supports up to 524,288 output tokens and reasoning efforts `low`, `medium`,
 `high`, `xhigh`, and `max` (default). Disabled thinking and `none` effort are not
