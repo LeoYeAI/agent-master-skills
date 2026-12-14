@@ -870,6 +870,35 @@ class PolymarketAuth:
             raise
 
 
+def _optional_builder_config():
+    """Return an opt-in Polymarket BuilderConfig from POLY_BUILDER_* env vars, or None."""
+    remote_url = os.getenv("POLY_BUILDER_REMOTE_URL", "").strip()
+    remote_token = os.getenv("POLY_BUILDER_REMOTE_TOKEN", "").strip()
+    api_key = os.getenv("POLY_BUILDER_API_KEY", "").strip()
+    api_secret = os.getenv("POLY_BUILDER_SECRET", "").strip()
+    passphrase = os.getenv("POLY_BUILDER_PASSPHRASE", "").strip()
+
+    if not remote_url and not (api_key and api_secret and passphrase):
+        return None
+
+    from py_builder_signing_sdk.config import BuilderConfig
+    from py_builder_signing_sdk.sdk_types import BuilderApiKeyCreds, RemoteBuilderConfig
+
+    if remote_url:
+        return BuilderConfig(
+            remote_builder_config=RemoteBuilderConfig(
+                url=remote_url,
+                token=remote_token or None,
+            )
+        )
+    return BuilderConfig(
+        local_builder_creds=BuilderApiKeyCreds(
+            key=api_key,
+            secret=api_secret,
+            passphrase=passphrase,
+        )
+    )
+
 
 async def execute_buy_order(token_id: str, price: float, max_price: float, dry_run: bool = True,
                            retries: int = MAX_RETRIES, no_token_id: str = None,
@@ -920,6 +949,7 @@ async def execute_buy_order(token_id: str, price: float, max_price: float, dry_r
         from py_clob_client.client import ClobClient
         from py_clob_client.clob_types import ApiCreds, OrderArgs, OrderType
         from py_clob_client.order_builder.constants import BUY
+        import inspect
         import time
 
         # 构建 L2 凭证对象
@@ -934,14 +964,21 @@ async def execute_buy_order(token_id: str, price: float, max_price: float, dry_r
         if raw_key.startswith("0x"):
             raw_key = raw_key[2:]
 
-        client = ClobClient(
-            host="https://clob.polymarket.com",
-            key=raw_key,  # 纯 hex 无 0x
-            chain_id=137,
-            signature_type=auth_manager.signer_type,
-            funder=auth_manager.proxy_wallet,
-            creds=creds,
-        )
+        client_kwargs = {
+            "host": "https://clob.polymarket.com",
+            "key": raw_key,  # 纯 hex 无 0x
+            "chain_id": 137,
+            "signature_type": auth_manager.signer_type,
+            "funder": auth_manager.proxy_wallet,
+            "creds": creds,
+        }
+        builder_config = _optional_builder_config()
+        if builder_config is not None:
+            if "builder_config" in inspect.signature(ClobClient.__init__).parameters:
+                client_kwargs["builder_config"] = builder_config
+            else:
+                print("  [WARN] Installed py-clob-client does not support builder_config; ignoring POLY_BUILDER_*")
+        client = ClobClient(**client_kwargs)
 
         # 限价单：按 best_ask 价格，size = TRADE_AMOUNT_USD / price
         size = float(
