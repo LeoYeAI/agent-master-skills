@@ -17,6 +17,8 @@ Checks per file:
   * the version the publish path would resolve appears exactly once
   * the "新增 N ... 总计 M" counts are self-consistent, agree between the two
     files, and the newest total matches the skills actually in the tree
+  * an entry may declare "移除 N 个 Skills" too: the next total is then
+    expected to drop by N, and the tree must hold that reduced count
 
 Exits non-zero with the offending lines on failure.
 """
@@ -47,6 +49,11 @@ PLACEHOLDER = 'untagged'
 # both before and after). Wording varies across historical entries, so only the
 # two numbers are pinned.
 COUNT_RE = re.compile(r'新增\s*([0-9]+)\s*个\s*Skills?.*?总计\s*([0-9]+)')
+# A security-removal entry declares what was deleted so the running total stays
+# honest. '移除 6 个 Skills，总计 3244'. Kept separate from COUNT_RE because the
+# word 新增 ('newly added') cannot describe a deletion and the old arithmetic
+# would reject the reduced total as a stale count.
+REMOVE_RE = re.compile(r'移除\s*([0-9]+)\s*个\s*Skills?(?:[^。\n]*?总计\s*([0-9]+))?')
 SKILLS_DIR = REPO_ROOT / 'skills'
 
 
@@ -56,17 +63,22 @@ def check_counts(path: Path, lines: list[str]) -> tuple[list[str], dict[str, tup
     Three independent assertions, because each catches a different mistake:
       * N <= M, since a week cannot add more skills than exist afterwards.
         This alone catches the 32832 entry.
-      * consecutive totals must differ by exactly the newer entry's N, which
-        catches a total that was not bumped or was bumped twice.
+      * consecutive totals must differ by exactly the newer entry's net change
+        (新增 - 移除), which catches a total that was not bumped, was bumped
+        twice, or ignored a removal.
       * the newest total must equal the number of skill directories, which
         catches a release that ships a stale count.
 
-    The delta check only runs on adjacent entries that both carry counts, so
+    The delta check only runs on adjacent entries that both carry totals, so
     prose-only entries (v0.13.0 writes '611 → 1211 个精选 Skills（+600）') break
     the chain rather than producing a false positive.
+
+    Returned claims keep their historical shape: version -> (added, total, line).
+    Removal entries store a negative 'added', so the delta arithmetic stays
+    one subtraction and downstream consumers need no change.
     """
     problems: list[str] = []
-    claims: dict[str, tuple[int, int, int]] = {}   # version -> (new, total, lineno)
+    claims: dict[str, tuple[int, int, int]] = {}   # version -> (net_added, total, lineno)
     order: list[str] = []
     current: str | None = None
 
@@ -77,8 +89,25 @@ def check_counts(path: Path, lines: list[str]) -> tuple[list[str], dict[str, tup
             current = f"{ver} ({m.group(2)})" if ver == PLACEHOLDER else ver
             order.append(current)
             continue
+        if not current:
+            continue
+        m = REMOVE_RE.search(line)
+        if m:
+            removed = int(m.group(1))
+            total = int(m.group(2)) if m.group(2) else None
+            if total is None:
+                problems.append(
+                    f'{path.name}:{lineno} {current} declares a removal of {removed} '
+                    f'without a running total; write 移除 {removed} 个 Skills，总计 M')
+            elif current not in claims:
+                claims[current] = (-removed, total, lineno)
+                if removed > total:
+                    problems.append(
+                        f'{path.name}:{lineno} {current} removes {removed} skills but '
+                        f'a total of only {total}')
+            continue
         m = COUNT_RE.search(line)
-        if m and current and current not in claims:
+        if m and current not in claims:
             new, total = int(m.group(1)), int(m.group(2))
             claims[current] = (new, total, lineno)
             if new > total:
@@ -89,13 +118,14 @@ def check_counts(path: Path, lines: list[str]) -> tuple[list[str], dict[str, tup
     counted = [v for v in order if v in claims]
     for newer, older in zip(counted, counted[1:]):
         if order.index(older) != order.index(newer) + 1:
-            continue        # an entry without counts sits between them
+            continue        # an entry without totals sits between them
         new, total, lineno = claims[newer]
         _, prev_total, _ = claims[older]
         if total - prev_total != new:
+            direction = 'added' if new >= 0 else 'removed'
             problems.append(
-                f'{path.name}:{lineno} {newer} claims +{new} over {older}\'s '
-                f'{prev_total} but reports a total of {total} '
+                f'{path.name}:{lineno} {newer} declares {abs(new)} {direction} '
+                f'against {older}\'s {prev_total} but reports a total of {total} '
                 f'(expected {prev_total + new})')
 
     if counted and SKILLS_DIR.is_dir():
