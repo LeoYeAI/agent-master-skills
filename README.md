@@ -148,6 +148,7 @@ your home directory.
 | [`file-search`](skills/file-search/) | Fast file-name and content search using `fd` and `rg` (ripgrep). |
 | [`firecrawl`](skills/firecrawl/) | Official Firecrawl CLI skill for web scraping, search, crawling, and browser automation. Returns clean LLM-optimized markdown. USE FOR: - Web search and research - Scraping pages, docs, and articles - Site mapping and bulk content extraction - Browser automation for interactive pages Must be pre-... |
 | [`firecrawl-search`](skills/firecrawl-search/) | Web search and scraping via Firecrawl API. Use when you need to search the web, scrape websites (inc |
+| [`paperzilla`](https://clawhub.ai/pors/paperzilla) | Conversational literature monitoring and paper chat for scientific research. Supports project-based feeds from arXiv, bioRxiv, medRxiv, and ChemRxiv, plus scholar alerts; fetches paper markdown for summaries and relevance checks; and has PubMed support planned. |
 | [`google-search`](skills/google-search/) | Search the web using Google Custom Search Engine (PSE). Use this when you need live information, doc |
 | [`multi-search-engine`](skills/multi-search-engine/) | Multi search engine integration with 17 engines (8 CN + 9 Global). Supports advanced search operator |
 | [`openclaw-tavily-search`](skills/openclaw-tavily-search/) | Web search via Tavily API (alternative to Brave). Use when the user asks to search the web / look up |
