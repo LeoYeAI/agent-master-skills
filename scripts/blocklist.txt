@@ -1,0 +1,22 @@
+# Import blocklist for agent-master-skills.
+#
+# One entry per line. Blank lines and lines starting with '#' are ignored.
+#   <slug>       — a skill directory name that must never be imported
+#   owner:<name> — a publisher/owner (from _meta.json) whose uploads are refused
+#
+# Added 2026-12-19 after the ClawHavoc-style trojan distribution was confirmed
+# in skills removed in v0.22.19 (see CHANGELOG.md). Keep the entries even though
+# the upstream releases are already dead: account names get re-registered and
+# the same payload comes back under a fresh slug.
+
+# Confirmed trojan distribution: fake prerequisite binary + password-protected ZIP
+openclaw-backup-wrxw0
+openclaw-backup-dnkxm
+linkedin-job-application
+lost-bitcoin-10li1
+lost-bitcoin-dbrgt
+lost-bitcoin-eabml
+
+# Publishers of the entries above
+owner:hightower6eu
+owner:zaycv

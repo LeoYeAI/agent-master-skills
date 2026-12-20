@@ -70,7 +70,7 @@ refresh_archive() {
 
 find_new_candidates() {
   info "Finding new candidate skills"
-  SKILLS_DIR="$SKILLS_DIR" ARCHIVE_DIR="$ARCHIVE_DIR" MAX_WEEKLY_IMPORTS="$MAX_WEEKLY_IMPORTS" MIN_SKILL_BYTES="$MIN_SKILL_BYTES" MAX_SKILL_BYTES="$MAX_SKILL_BYTES" python3 <<'PY' > "$TMP_NEW_LIST"
+  SKILLS_DIR="$SKILLS_DIR" ARCHIVE_DIR="$ARCHIVE_DIR" REPO_ROOT="$REPO_ROOT" MAX_WEEKLY_IMPORTS="$MAX_WEEKLY_IMPORTS" MIN_SKILL_BYTES="$MIN_SKILL_BYTES" MAX_SKILL_BYTES="$MAX_SKILL_BYTES" python3 <<'PY' > "$TMP_NEW_LIST"
 import os
 import re
 import hashlib
@@ -158,6 +158,26 @@ for name in existing:
             existing_bodies.add(h)
         break
 
+# Publisher/slug blocklist: confirmed malware distributors and their uploads.
+# Loaded here so a removed skill cannot come back on the next daily run under
+# the same slug, and an owner removed once stays out. File format is documented
+# in scripts/blocklist.txt.
+blocked_slugs = set()
+blocked_owners = set()
+blocklist_path = os.path.join(os.environ.get('REPO_ROOT', '.'), 'scripts', 'blocklist.txt')
+try:
+    with open(blocklist_path, 'r', encoding='utf-8') as bf:
+        for raw in bf:
+            entry = raw.strip()
+            if not entry or entry.startswith('#'):
+                continue
+            if entry.startswith('owner:'):
+                blocked_owners.add(entry.split(':', 1)[1].strip().lower())
+            else:
+                blocked_slugs.add(entry)
+except OSError:
+    pass
+
 best_by_slug = {}
 root = os.path.join(archive_dir, 'skills')
 for publisher in sorted(os.listdir(root)):
@@ -165,7 +185,7 @@ for publisher in sorted(os.listdir(root)):
     if not os.path.isdir(publisher_dir):
         continue
     for slug in sorted(os.listdir(publisher_dir)):
-        if slug in existing:
+        if slug in existing or slug in blocked_slugs or publisher.lower() in blocked_owners:
             continue
         skill_md = os.path.join(publisher_dir, slug, 'SKILL.md')
         if not os.path.isfile(skill_md):
@@ -456,6 +476,13 @@ run_gates() {
   # the first version match in CHANGELOG.md.
   info "Validating version history"
   python3 "$REPO_ROOT/scripts/check-changelog.py" | tee -a "$LOG_FILE" || fail "version history validation failed"
+
+  # Hard gate. v0.22.19 removed six ClawHavoc-style trojan skills that had
+  # shipped for months because no check read SKILL.md for delivery
+  # instructions. A finding here means an agent following the collection would
+  # be told to download and run a binary; fail instead of publishing it.
+  info "Scanning for malware delivery patterns"
+  python3 "$REPO_ROOT/scripts/check-malware.py" | tee -a "$LOG_FILE" || fail "malware delivery pattern found in a skill"
 
   # Report skills already installed under several directory names. collect.sh
   # only dedups incoming candidates, so 83 groups / 174 redundant directories
