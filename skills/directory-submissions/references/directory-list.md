@@ -22,6 +22,7 @@ Submit only during launch week. These are time-sensitive with limited re-submiss
 | **Fazier** | ~30 | Yes | Free | Daily ranking with much lower competition than PH. Achievable #1. |
 | **Uneed** | ~40 | Yes | Free | Curated, smaller audience, quality backlink. |
 | **Microlaunch** | ~30 | Yes | Free | Month-long visibility vs one-day spike. |
+| **RankInPublic** | 55 | Yes | Free | Keyless Agent API (`POST https://rankinpublic.xyz/api/agent/submit`, `/llms.txt`). Instant listing; free dofollow via badge or social post (`POST /api/agent/verify-badge`). |
 | **OpenHunts** | ~25 | Yes | Free | Indie-maker friendly, reports 14%+ conversion rates. |
 | **DevHunt** | ~35 | Yes | Free | Dev-focused. Best fit for developer tools and technical products. |
 | **PeerPush** | ~25 | Yes | Free | Similar to Fazier. Low competition. |
