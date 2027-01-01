@@ -435,6 +435,14 @@ PY
   info "Rebuilding skill_index.md"
   python3 "$REPO_ROOT/scripts/build-index.py" | tee -a "$LOG_FILE"
 
+  # HARNESS_COMPAT.md is regenerated the same way skill_index.md is: it is a
+  # derived view of the skills/ tree, so it rots the moment the tree changes.
+  # It sits in update_docs (not run_gates) because run_gates is read-only by
+  # design -- a --publish-only run must not dirty the tree it is about to push.
+  info "Rebuilding HARNESS_COMPAT.md"
+  python3 "$REPO_ROOT/scripts/check-harness-compat.py" --report HARNESS_COMPAT.md \
+    --write-readme | tee -a "$LOG_FILE"
+
   run_gates
   write_release_body
 }
@@ -462,6 +470,31 @@ run_gates() {
   # shipping that to GitHub and ClawHub.
   info "Validating README skill tables"
   python3 "$REPO_ROOT/scripts/check-readme-table.py" | tee -a "$LOG_FILE" || fail "README table validation failed"
+
+  # The harness compatibility report is a committed artifact, so a stale one is
+  # a published lie. Same treatment as skill_index.md: verify, do not rewrite.
+  info "Verifying HARNESS_COMPAT.md matches a fresh scan"
+  python3 "$REPO_ROOT/scripts/check-harness-compat.py" --check 2>&1 \
+    | grep -E '^(scanned|compatibility tiers|HARNESS_COMPAT|README)' \
+    | tee -a "$LOG_FILE" || fail "HARNESS_COMPAT.md is stale"
+
+  # Report-only for now (1-2 daily cycles of baseline before it becomes a hard
+  # gate). 827 skills carry a frontmatter name that differs from their directory
+  # and 165 names are used by more than one directory; renaming changes published
+  # slugs and collapsing duplicates deletes shipped content, so an unattended run
+  # must not act on these. It has to see them, though.
+  info "Checking Agent Skills spec conformance"
+  python3 "$REPO_ROOT/scripts/check-spec-conformance.py" 2>&1 \
+    | grep -E '^(scanned|spec deviations|  )' \
+    | tee -a "$LOG_FILE" || true
+
+  # Report-only: the repo-level MIT LICENSE covers only MyClaw-authored files.
+  # Whether a re-hosted skill may be redistributed is a question about that
+  # skill's license, and nothing else in the run looks at it.
+  info "Checking per-skill license statements"
+  python3 "$REPO_ROOT/scripts/check-license.py" 2>&1 \
+    | grep -E '^(scanned|license stated|unlabeled)' \
+    | tee -a "$LOG_FILE" || true
 
   # The regex checks above only prove a description: line exists; they pass on
   # frontmatter no YAML loader can read. That is how 70 skills shipped with an
