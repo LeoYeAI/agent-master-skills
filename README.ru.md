@@ -30,6 +30,7 @@ cp -r agent-master-skills/skills/<skill-name> ~/.openclaw/workspace/skills/
 
 
 > Все поддерживаемые harness и их каталоги: см. таблицу в [README.md](README.md#-how-to-install).
+> Аудит безопасности и совместимости при каждом обновлении (блокирующие проверки): см. [README.md](README.md#%EF%B8%8F-audited-on-every-update).
 ## 📬 Предложить Skill
 
 [Открыть Issue](../../issues/new?template=submit-skill.md) или Pull Request с папкой вашего skill в `skills/`.

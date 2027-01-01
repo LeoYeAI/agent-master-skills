@@ -30,6 +30,7 @@ cp -r agent-master-skills/skills/<skill-name> ~/.openclaw/workspace/skills/
 
 
 > 対応 harness と各ディレクトリ: [README.md](README.md#-how-to-install) の表を参照。
+> 更新のたびにセキュリティと互換性の監査（ブロッキングゲート）を実行: [README.md](README.md#%EF%B8%8F-audited-on-every-update) を参照。
 ## 📬 Skillを提出
 
 [Issueを開く](../../issues/new?template=submit-skill.md) か、`skills/` 配下にあなたのskillフォルダを含むPull Requestを送ってください。

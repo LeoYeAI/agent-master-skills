@@ -30,6 +30,7 @@ cp -r agent-master-skills/skills/<skill-name> ~/.openclaw/workspace/skills/
 
 
 > Todos los harness compatibles y sus carpetas: ver la tabla en [README.md](README.md#-how-to-install).
+> Auditoría de seguridad y compatibilidad en cada actualización (puertas bloqueantes): ver [README.md](README.md#%EF%B8%8F-audited-on-every-update).
 ## 📬 Enviar una Skill
 
 [Abre un Issue](../../issues/new?template=submit-skill.md) o un Pull Request con tu carpeta skill en `skills/`.
