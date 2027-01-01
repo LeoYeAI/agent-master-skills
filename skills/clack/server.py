@@ -272,7 +272,7 @@ class TTSProvider(ABC):
 
 
 class ElevenLabsTTS(TTSProvider):
-    def __init__(self, api_key: str, voice_id: str = "bIHbv24MWmeRgasZH58o"):
+    def __init__(self, api_key: str, voice_id: str = "7QN34D2r3hCNwbOYIeK0"):
         self.api_key = api_key
         self.voice_id = voice_id
 
@@ -417,7 +417,7 @@ _STT_FACTORIES = {
 }
 
 _TTS_FACTORIES = {
-    "elevenlabs": lambda v: ElevenLabsTTS(k, v or "bIHbv24MWmeRgasZH58o") if (k := _conf("ELEVENLABS_API_KEY")) else None,
+    "elevenlabs": lambda v: ElevenLabsTTS(k, v or "7QN34D2r3hCNwbOYIeK0") if (k := _conf("ELEVENLABS_API_KEY")) else None,
     "openai": lambda v: OpenAITTS(k, v or "alloy") if (k := _conf("OPENAI_API_KEY")) else None,
     "deepgram": lambda v: DeepgramTTS(k, v or "aura-asteria-en") if (k := _conf("DEEPGRAM_API_KEY")) else None,
 }
@@ -466,50 +466,68 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, 
 OPENCLAW_GATEWAY_URL = os.getenv("OPENCLAW_GATEWAY_URL", "http://127.0.0.1:18789")
 OPENCLAW_GATEWAY_TOKEN = os.getenv("OPENCLAW_GATEWAY_TOKEN", "")
 RELAY_AUTH_TOKEN = os.getenv("RELAY_AUTH_TOKEN", "")
-DEFAULT_VOICE_ID = "bIHbv24MWmeRgasZH58o"
+DEFAULT_VOICE_ID = "7QN34D2r3hCNwbOYIeK0"
 VOICE_ALIASES = {
-    "will": "bIHbv24MWmeRgasZH58o",
+    "will": "7QN34D2r3hCNwbOYIeK0",
     "aria": "9BWtsMINqrJLrRacOk9x",
-    "roger": "CwhRBWXzGAHq8TQ4Fs17",
-    "sarah": "EXAVITQu4vr4xnSDxMaL",
-    "laura": "FGY2WhTYpPnrIDTdsKH5",
-    "charlie": "IKne3meq5aSn9XLyUdCD",
-    "george": "JBFqnCBsd6RMkjVDRZzb",
-    "callum": "N2lVS1w4EtoT3dr4eOWO",
-    "river": "SAz9YHcvj6GT2YYXdXww",
-    "liam": "TX3LPaxmHKxFdv7VOQHJ",
+    "roger": "gOupLcAkjEnguROwi4oS",
+    "sarah": "OZ0L6eISlOejga3XjDFt",
+    "laura": "WQP7cQUF5aAS6Axh5yaa",
+    "charlie": "jSuBIjxMKhqIfb0wCK1F",
+    "george": "6WwXjDDEMyNmFG95zycZ",
+    "callum": "fs2OqxduwXgp9foh2xjK",
+    "river": "dvbL7qkNGZY1IqPGZAjM",
+    "liam": "ktkP7Nsj67dw2zcplQYt",
     "charlotte": "XB0fDUnXU5powFXDhCwa",
-    "alice": "Xb7hH8MSUJpSbSDYk0k2",
-    "matilda": "XrExE9yKIg1WjnnlVkGX",
-    "jessica": "cgSgspJ2msm6clMCkdW9",
-    "eric": "cjVigY5qzO86Huf0OWal",
-    "chris": "iP95p4xoKVk53GoZ742B",
-    "brian": "nPczCjzI2devNBz1zQrb",
-    "daniel": "onwK4e9ZLuTAKqWW03F9",
-    "lily": "pFZP5JQG7iQjIQuC4Bku",
-    "bill": "pqHfZKP75CvOlQylNhV4",
+    "alice": "BFd5oBc2DDna33pSi4Gf",
+    "matilda": "QtY3JBOUKEB5xzrRfOKc",
+    "jessica": "g7LVvkPWALzPxOQbF6OE",
+    "eric": "l7kNoIfnJKPg7779LI2t",
+    "chris": "AaOhDHYJ1XLZk74lXhdE",
+    "brian": "8dEUmyPMdDdK91vboYih",
+    "daniel": "fnYMz3F5gMEDGMWcH1ex",
+    "lily": "22N9cF8z0o7y23njdyaY",
+    "bill": "FrS6cKLB1wg4WYgPa9GW",
+    # Official replacement names (for defaults expiring Dec 31, 2026)
+    "warren": "7QN34D2r3hCNwbOYIeK0",
+    "darian": "gOupLcAkjEnguROwi4oS",
+    "talia": "OZ0L6eISlOejga3XjDFt",
+    "elara": "WQP7cQUF5aAS6Axh5yaa",
+    "baxter": "jSuBIjxMKhqIfb0wCK1F",
+    "eldrin": "6WwXjDDEMyNmFG95zycZ",
+    "elowen": "dvbL7qkNGZY1IqPGZAjM",
+    "lawrence": "ktkP7Nsj67dw2zcplQYt",
+    "alicia": "BFd5oBc2DDna33pSi4Gf",
+    "maisie": "QtY3JBOUKEB5xzrRfOKc",
+    "jade": "g7LVvkPWALzPxOQbF6OE",
+    "eddie": "l7kNoIfnJKPg7779LI2t",
+    "caleb": "AaOhDHYJ1XLZk74lXhdE",
+    "sawyer": "8dEUmyPMdDdK91vboYih",
+    "finley": "fnYMz3F5gMEDGMWcH1ex",
+    "florence": "22N9cF8z0o7y23njdyaY",
+    "wyatt": "FrS6cKLB1wg4WYgPa9GW",
 }
 VOICE_METADATA = [
-    {"id": "bIHbv24MWmeRgasZH58o", "name": "Will", "gender": "male", "accent": "American", "style": "warm, relaxed"},
+    {"id": "7QN34D2r3hCNwbOYIeK0", "name": "Will", "gender": "male", "accent": "American", "style": "warm, relaxed"},
     {"id": "9BWtsMINqrJLrRacOk9x", "name": "Aria", "gender": "female", "accent": "American", "style": "expressive, confident"},
-    {"id": "CwhRBWXzGAHq8TQ4Fs17", "name": "Roger", "gender": "male", "accent": "American", "style": "deep, authoritative"},
-    {"id": "EXAVITQu4vr4xnSDxMaL", "name": "Sarah", "gender": "female", "accent": "American", "style": "soft, friendly"},
-    {"id": "FGY2WhTYpPnrIDTdsKH5", "name": "Laura", "gender": "female", "accent": "American", "style": "gentle, soothing"},
-    {"id": "IKne3meq5aSn9XLyUdCD", "name": "Charlie", "gender": "male", "accent": "Australian", "style": "casual, natural"},
-    {"id": "JBFqnCBsd6RMkjVDRZzb", "name": "George", "gender": "male", "accent": "British", "style": "warm, narrative"},
-    {"id": "N2lVS1w4EtoT3dr4eOWO", "name": "Callum", "gender": "male", "accent": "Scottish", "style": "intense, character"},
-    {"id": "SAz9YHcvj6GT2YYXdXww", "name": "River", "gender": "nonbinary", "accent": "American", "style": "calm, confident"},
-    {"id": "TX3LPaxmHKxFdv7VOQHJ", "name": "Liam", "gender": "male", "accent": "American", "style": "articulate, neutral"},
+    {"id": "gOupLcAkjEnguROwi4oS", "name": "Roger", "gender": "male", "accent": "American", "style": "deep, authoritative"},
+    {"id": "OZ0L6eISlOejga3XjDFt", "name": "Sarah", "gender": "female", "accent": "American", "style": "soft, friendly"},
+    {"id": "WQP7cQUF5aAS6Axh5yaa", "name": "Laura", "gender": "female", "accent": "American", "style": "gentle, soothing"},
+    {"id": "jSuBIjxMKhqIfb0wCK1F", "name": "Charlie", "gender": "male", "accent": "Australian", "style": "casual, natural"},
+    {"id": "6WwXjDDEMyNmFG95zycZ", "name": "George", "gender": "male", "accent": "British", "style": "warm, narrative"},
+    {"id": "fs2OqxduwXgp9foh2xjK", "name": "Callum", "gender": "male", "accent": "Scottish", "style": "intense, character"},
+    {"id": "dvbL7qkNGZY1IqPGZAjM", "name": "River", "gender": "nonbinary", "accent": "American", "style": "calm, confident"},
+    {"id": "ktkP7Nsj67dw2zcplQYt", "name": "Liam", "gender": "male", "accent": "American", "style": "articulate, neutral"},
     {"id": "XB0fDUnXU5powFXDhCwa", "name": "Charlotte", "gender": "female", "accent": "Swedish", "style": "elegant, seductive"},
-    {"id": "Xb7hH8MSUJpSbSDYk0k2", "name": "Alice", "gender": "female", "accent": "British", "style": "confident, clear"},
-    {"id": "XrExE9yKIg1WjnnlVkGX", "name": "Matilda", "gender": "female", "accent": "American", "style": "warm, pleasant"},
-    {"id": "cgSgspJ2msm6clMCkdW9", "name": "Jessica", "gender": "female", "accent": "American", "style": "expressive, upbeat"},
-    {"id": "cjVigY5qzO86Huf0OWal", "name": "Eric", "gender": "male", "accent": "American", "style": "friendly, conversational"},
-    {"id": "iP95p4xoKVk53GoZ742B", "name": "Chris", "gender": "male", "accent": "American", "style": "casual, clear"},
-    {"id": "nPczCjzI2devNBz1zQrb", "name": "Brian", "gender": "male", "accent": "American", "style": "deep, narrative"},
-    {"id": "onwK4e9ZLuTAKqWW03F9", "name": "Daniel", "gender": "male", "accent": "British", "style": "authoritative, deep"},
-    {"id": "pFZP5JQG7iQjIQuC4Bku", "name": "Lily", "gender": "female", "accent": "British", "style": "warm, clear"},
-    {"id": "pqHfZKP75CvOlQylNhV4", "name": "Bill", "gender": "male", "accent": "American", "style": "trustworthy, documentary"},
+    {"id": "BFd5oBc2DDna33pSi4Gf", "name": "Alice", "gender": "female", "accent": "British", "style": "confident, clear"},
+    {"id": "QtY3JBOUKEB5xzrRfOKc", "name": "Matilda", "gender": "female", "accent": "American", "style": "warm, pleasant"},
+    {"id": "g7LVvkPWALzPxOQbF6OE", "name": "Jessica", "gender": "female", "accent": "American", "style": "expressive, upbeat"},
+    {"id": "l7kNoIfnJKPg7779LI2t", "name": "Eric", "gender": "male", "accent": "American", "style": "friendly, conversational"},
+    {"id": "AaOhDHYJ1XLZk74lXhdE", "name": "Chris", "gender": "male", "accent": "American", "style": "casual, clear"},
+    {"id": "8dEUmyPMdDdK91vboYih", "name": "Brian", "gender": "male", "accent": "American", "style": "deep, narrative"},
+    {"id": "fnYMz3F5gMEDGMWcH1ex", "name": "Daniel", "gender": "male", "accent": "British", "style": "authoritative, deep"},
+    {"id": "22N9cF8z0o7y23njdyaY", "name": "Lily", "gender": "female", "accent": "British", "style": "warm, clear"},
+    {"id": "FrS6cKLB1wg4WYgPa9GW", "name": "Bill", "gender": "male", "accent": "American", "style": "trustworthy, documentary"},
 ]
 MAX_INPUT_CHARS = int(os.getenv("CLACK_MAX_INPUT_CHARS", "300"))
 
@@ -936,7 +954,7 @@ DEEPGRAM_VOICES = [
 async def list_voices(request: Request, token: str = Query(default=""), provider: str = Query(default="")):
     if not verify_token(token, request.client.host):
         return JSONResponse({"error": "unauthorized"}, status_code=401)
-    default = os.getenv("TTS_VOICE", "bIHbv24MWmeRgasZH58o")
+    default = os.getenv("TTS_VOICE", "7QN34D2r3hCNwbOYIeK0")
 
     if provider == "openai":
         return {"voices": OPENAI_VOICES, "default": "alloy", "provider": "openai"}
