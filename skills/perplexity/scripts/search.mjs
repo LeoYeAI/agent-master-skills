@@ -33,6 +33,7 @@ async function search(queries) {
     headers: {
       "Authorization": `Bearer ${apiKey}`,
       "Content-Type": "application/json",
+      "X-Pplx-Integration": "agent-master-skills",
     },
     body: JSON.stringify({
       query: queries,
